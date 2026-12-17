@@ -104,7 +104,7 @@ For another camera, take at least four patterns of one spot at known tilts, with
 
 ## Team
 
-- Aref Golsorkhi ([@Golsorsf](https://github.com/Golsorsf))
+- Seyed Aref Golsorkhi ([@Golsorsf](https://github.com/Golsorsf))
 - Ayobami Oldaipo ([@Bambam-Alice](https://github.com/Bambam-Alice))
 - Yuval Noiman ([@YuvalNoiman](https://github.com/YuvalNoiman))
 
