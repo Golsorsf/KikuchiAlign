@@ -1,4 +1,4 @@
-"""python -m pytest -q tests     Needs no screen. The tests on measured files run only if KIKUCHIALIGN_DATA names their folder."""
+"""python -m pytest -q tests     Needs no screen. The tests on measured files use examples/measured_GaAs_FluCam_300kV, or the folder that KIKUCHIALIGN_DATA names."""
 import csv
 import os
 import sys
@@ -17,8 +17,11 @@ from kikuchialign.app import engine as E
 from kikuchialign.digital_twin.diffraction_simulator import PatternSettings, simulate
 from kikuchialign.optics.detector_projection import Camera
 
-DATA = Path(os.environ.get("KIKUCHIALIGN_DATA", "")) if os.environ.get("KIKUCHIALIGN_DATA") else None
-real = pytest.mark.skipif(DATA is None, reason="set KIKUCHIALIGN_DATA to the folder with the FluCam files")
+DATA = Path(os.environ.get("KIKUCHIALIGN_DATA") or ROOT / "examples" / "measured_GaAs_FluCam_300kV")
+real = pytest.mark.skipif(not (DATA / "23.30.01 FluCam -267 +183 no haadf.emi").is_file(), reason="the measured FluCam files are missing")
+UNKNOWN = DATA / ("unknown_tilt" if (DATA / "unknown_tilt").is_dir() else "Unknown")
+SCAN = DATA / "22.39.07 Scanning Acquire -308 +288_0001.emi"
+scans = pytest.mark.skipif(not SCAN.is_file(), reason="the scanning images are not in the repository (33 MB each)")
 CR = E.Crystal(ROOT / "crystals" / "GaAs.cif")
 TRUE = Camera(0.39, 200.0, np.radians(35), True)
 ON = np.radians([2.0, -3.0])
@@ -124,14 +127,16 @@ def test_log_of_the_first_version_still_works(tmp_path):
 
 # ------------------------------------------------------------------ real files
 @real
+@scans
 def test_scanning_emi_gives_everything():
-    q = E.load(DATA / "22.39.07 Scanning Acquire -308 +288_0001.emi")
+    q = E.load(SCAN)
     assert {k: v.value for k, v in q.stage.items()} == dict(alpha=-3.08, beta=2.88) and q.kv.value == 300 and q.pattern.is_diffraction is False
 
 
 @real
+@scans
 def test_unknown_pattern_same_as_report():
-    q = E.load(DATA / "Unknown" / "23.33.54 FluCam UNKNOWN.emi")
+    q = E.load(UNKNOWN / "23.33.54 FluCam UNKNOWN.emi")
     assert q.stage == {} and q.nearest["gap_s"] == 88
     p = E.guess_profile(q, E.load_profiles())
     m = E.measure(q, E.detect(q, 30.4), q.per_px.value, 300.0, p, CR, q.nearest["stage"])
@@ -140,10 +145,11 @@ def test_unknown_pattern_same_as_report():
 
 
 @real
+@scans
 def test_tilt_from_other_files(win):
     win.load(DATA / "23.30.01 FluCam -267 +183 no haadf.emi"); win.wait()
     assert win.stage() == dict(alpha=-2.67, beta=1.83) and not win.suggest.isVisible()
-    win.load(DATA / "Unknown" / "23.33.54 FluCam UNKNOWN.emi"); win.wait()
+    win.load(UNKNOWN / "23.33.54 FluCam UNKNOWN.emi"); win.wait()
     assert win.suggest.isVisible() and win.stage() == dict(alpha=None, beta=None)
     win.suggest.click()
     assert win.stage() == dict(alpha=1.15, beta=5.06)

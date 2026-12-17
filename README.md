@@ -27,7 +27,7 @@ python3 -m venv .venv
 .venv/bin/python main.py
 ```
 
-No pattern at hand? Open the tab **Digital twin**, press **New lamella**, then **Open this image in Align**.
+No pattern at hand? Open the folder `examples`: simulated GaAs patterns at four zone axes and real FluCam patterns ([what is there](examples/README.md)). Or open the tab **Digital twin**, press **New lamella**, then **Open this image in Align**.
 
 ## Align a real pattern
 
@@ -98,8 +98,15 @@ For another camera, take at least four patterns of one spot at known tilts, with
 | `kikuchialign/controller` | closed loop with safety limits, used only by the digital twin |
 | `kikuchialign/digital_twin` | crystal model, simple simulator, virtual holder |
 | `crystals`, `profiles` | CIF files, camera profiles |
+| `examples` | simulated and measured GaAs patterns to try |
 | `temview` | TEM-view by Roberto dos Reis |
 | `tests` | `pip install pytest`, then `python -m pytest -q tests` |
+
+## Team
+
+- Aref Golsorkhi ([@Golsorsf](https://github.com/Golsorsf))
+- [@Bambam-Alice](https://github.com/Bambam-Alice)
+- Yuval Noiman ([@YuvalNoiman](https://github.com/YuvalNoiman))
 
 ## License
 
